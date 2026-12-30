@@ -1,0 +1,9 @@
+# Winkend
+Winkend is an 18+ date planning web app in Singapore and Kuala Lumpur.
+Private invitations are open. Requests for future reviewed introductions are accepted. Stranger matching is paused. No booking or introduction is guaranteed.
+- Date plans https://winkend.app/#ideas
+- Safety https://winkend.app/#safety
+- Privacy https://winkend.app/#privacy
+- Game https://winkend.app/play
+- Personality quiz https://winkend.app/quiz
+- Contact hello@winkend.app

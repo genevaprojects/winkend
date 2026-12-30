@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Would we pick the same date? | winkend.</title>
+    <meta name="theme-color" content="#fff7ed" />
+    <meta
+      name="description"
+      content="Pick a first date in Singapore or Kuala Lumpur in three taps. Send your picks to a friend and compare. 18+."
+    />
+    <link rel="canonical" href="https://winkend.app/play" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://winkend.app/play" />
+    <meta property="og:title" content="Would we pick the same date?" />
+    <meta
+      property="og:description"
+      content="You pick three things. I pick three. Let’s see how many we get the same."
+    />
+    <meta property="og:image" content="https://winkend.app/images/terrace-date.webp" />
+    <meta property="og:image:alt" content="A fictional couple laughing over coffee at dusk" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/play.css" />
+    <script defer src="/growth.js"></script>
+    <script defer src="/play.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/" aria-label="Winkend home">winkend<span>.</span></a>
+      <nav aria-label="Navigation">
+        <a href="/" data-guide-link>Date guide</a><a href="/quiz">Personality quiz</a><a href="/celebrate">Celebrate</a><a href="/#ideas">Plan a date</a>
+      </nav>
+    </header>
+    <main>
+      <figure>
+        <img
+          src="/images/terrace-date.webp"
+          width="1024"
+          height="1024"
+          alt="A fictional couple laughing at a terrace café"
+          fetchpriority="high"
+        />
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 110 110">
+            <defs><path id="ring" d="M55,55 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0" /></defs>
+            <text>
+              <textPath href="#ring" textLength="253">
+                WINKEND · THE DATE GAME · WINKEND · 18+ ·
+              </textPath>
+            </text>
+            <path d="M55 80 C8 48 37 21 55 43 C73 21 102 48 55 80Z" fill="currentColor" />
+            <g stroke="#ffd983" stroke-width="3.4" fill="none" stroke-linecap="round">
+              <path d="M42 51l6 1m13 0 6-2m-17 9q5 7 11 0" />
+            </g>
+          </svg>
+        </div>
+        <figcaption><span>Winkend · 18+</span> <span>Illustrative scene</span></figcaption>
+      </figure>
+      <section class="game" aria-label="The date game">
+        <div class="locations" role="group" aria-label="Play in">
+          <button type="button" data-city="sg" aria-pressed="true">Singapore</button>
+          <button type="button" data-city="kl" aria-pressed="false">Kuala Lumpur</button>
+        </div>
+        <div id="intro">
+          <h1>Would we pick the same date<span>?</span></h1>
+          <p id="explain">
+            Make three picks. Send your link to someone and see how many you agree on.
+          </p>
+          <noscript
+            ><p>
+              Enable JavaScript to play, or <a href="/">browse all six date ideas</a>. For the
+              waitlist, email hello@winkend.app with your city, confirmation that you’re 18+ and a
+              request for one launch email. Email “Leave” to withdraw.
+            </p></noscript
+          >
+        </div>
+        <div id="round" hidden>
+          <div class="track">
+            <span id="progress"></span
+            ><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <h2 tabindex="-1" id="question"></h2>
+          <div id="answers"></div>
+          <button type="button" id="undo" class="plain" hidden>← Previous pick</button>
+        </div>
+        <div id="result" hidden>
+          <p class="eyebrow" id="result-label"></p>
+          <h1 tabindex="-1" id="result-title"></h1>
+          <p id="response"></p>
+          <div id="comparison" hidden></div>
+          <div class="ticket">
+            <h2 id="plan-name"></h2>
+            <ol id="steps"></ol>
+            <p id="hook"></p>
+          </div>
+          <div class="send-actions">
+            <button id="share" type="button" class="primary">Challenge a friend</button>
+            <button id="copy" type="button" class="outline">Copy link</button>
+          </div>
+          <p class="fine">
+            Your link includes your city and picks. Anyone with the link can compare. Your waitlist
+            choice stays private.
+          </p>
+          <div id="manual" hidden>
+            <label for="link">Select and copy your challenge</label
+            ><textarea readonly id="link" rows="4"></textarea>
+          </div>
+          <p id="share-status" role="status"></p>
+          <button class="plain" id="again" type="button">↻ Play again</button>
+        </div>
+        <div class="launch">
+          <div>
+            <strong>Want Winkend to introduce you?</strong>
+            <p>One introduction at a time. Get one email when we open.</p>
+          </div>
+          <button type="button" data-join>
+            Join the waitlist <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="/">Explore six date ideas →</a
+      ><span>18+ · Fictional imagery · Matchmaking isn’t open yet.</span>
+    </footer>
+    <dialog id="wait" aria-labelledby="wait-title">
+      <button id="close" type="button" aria-label="Close waitlist">×</button>
+      <h2 id="wait-title">Get the launch email<span>.</span></h2>
+      <p>
+        One email when Winkend opens in your city. The first six weeks of access will be free. You
+        pay your own date expenses.
+      </p>
+      <div class="locations" role="group" aria-label="Waitlist city">
+        <button type="button" data-list="sg" aria-pressed="true">Singapore</button>
+        <button type="button" data-list="kl" aria-pressed="false">Kuala Lumpur</button>
+      </div>
+      <label class="agree"
+        ><input type="checkbox" id="consent" /><span id="agreement"></span
+      ></label>
+      <p class="fine">
+        Your email app opens a draft. <strong>Press Send to join.</strong> Winkend receives your
+        sender details, city, consent and how you arrived. Your three picks stay out of the email.
+      </p>
+      <a id="draft" class="primary" aria-disabled="true"
+        >Open email draft <span aria-hidden="true">↗</span></a
+      >
+      <details>
+        <summary>No email app? Copy the details</summary>
+        <p id="hint">Confirm your age and email choice above to see the draft.</p>
+        <div id="fallback" hidden>
+          <p>Send to <strong>hello@winkend.app</strong></p>
+          <strong>Subject</strong>
+          <p id="subject"></p>
+          <strong>Message</strong>
+          <p id="body"></p>
+          <button type="button" class="outline" id="copy-email">Copy email details</button>
+          <p id="mail-status" role="status"></p>
+        </div>
+      </details>
+      <p class="fine">
+        To leave or request deletion, email
+        <a href="mailto:hello@winkend.app?subject=Leave">hello@winkend.app</a> with “Leave”. Joining
+        doesn’t guarantee a match or a date.
+      </p>
+    </dialog>
+  </body>
+</html>
+
+

@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {start} from '../server/dev.mjs';
+import {days} from '../public/plans.js';
+test('two separate browsers, one invitation, host reconfirms',async t=>{
+ const server=start(0);t.after(()=>server.close());await once(server,'listening');
+ const base='http://127.0.0.1:'+server.address().port;
+ const post=async(key,op,body={})=>(await fetch(base+'/local/dates',{method:'POST',body:JSON.stringify({key,op,...body})})).json();
+ for(const page of ['/','/play','/quiz','/join','/celebrate','/app.js','/app.css','/plans.js','/manifest.webmanifest'])assert.equal((await fetch(base+page)).status,200);
+ assert.equal((await fetch(base+'/server/schema.sql')).status,404);
+ const data={mode:'invite',activity:'sg0',time:'11:00',date:days()[2].date,ticket:'t',adult:true};
+ const {id}=await post('host','create',data);
+ assert.ok(id);
+ assert.equal((await post('guest','view',{ticket:'t'})).activity,'sg0');
+ assert.equal((await post('guest','claim',{ticket:'t',adult:true})).ok,true);
+ assert.equal((await post('guest','yes',{id})).error,'gone');
+ assert.equal((await post('host','yes',{id})).ok,true);
+ assert.equal((await post('guest','list')).plans[0].state,'confirmed');
+ assert.equal((await post('other','list')).plans.length,0);
+ await post('guest','cancel',{id});assert.equal((await post('host','list')).plans[0].state,'closed');
+ const intro=await post('host','create',{...data,ticket:undefined,mode:'intro',activity:'kl0',gender:'Men',seeking:'Women',visible:true});
+ const card=(await post('guest','people',{city:'kl'})).people[0];
+ assert.equal(card.gender,'Men');assert.equal(card.seeking,undefined);
+ await post('host','hide',{id:intro.id});assert.equal((await post('guest','people',{city:'kl'})).people.length,0);
+});
