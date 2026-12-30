@@ -36,14 +36,14 @@ Run `npm run check` for syntax, links, timezone, calendar, paired invitation, pu
 | server/dev.mjs | Local-only simulator |
 | server/schema.sql | Fresh-database schema and RPC definitions |
 | server/index.ts | Supabase Edge Function with device and invite capabilities |
-| test/flows.sql | Database assertions in a rolled-back transaction |
+| test/flows.sql, test/preferences.sql | Database assertions in a rolled-back transaction |
 | vercel.json | Static publish directory, clean links and browser protections |
 
 ## Operating the service
 
 Use an isolated Supabase project for staging. Apply the full schema once to a fresh database. Expose only the RPC schema `winkend_api` for this surface. Keep `date_app` private. Grant no direct browser access to its tables. Execute the SQL tests in a disposable project. The backend requires Supabase’s runtime URL and service key, which stay server-side. The public endpoint uses its own capability checks and no user JWT. Never disable verification globally.
 
-Update the approved origins in the edge handler, client host selection and connection policy together for staging. Deploy the handler as `winkend-dates`. The static site serves only `public/`. The existing campaign integration uses a separate anonymous browser key. Supply it only during a production build with `WINKEND_GROWTH_ANON` and `npm run build`. Do not commit generated assets. A fresh installation requires its own email capture integration or removal of the optional email form.
+Update the approved origins in the edge handler, client host selection and connection policy together for staging. Deploy the handler as `winkend-dates`. The static site serves only `public/`. The existing campaign integration uses a separate anonymous browser key. Supply it only during a production build with `WINKEND_GROWTH_ANON` and `npm run build`. Do not commit generated assets. For a manual static release stage the contents of dist as the deployment’s public directory alongside vercel.json. Git-based deployment using the default public directory will omit email capture until this extra build step is configured. A fresh installation requires its own email capture integration or removal of the optional email form.
 
 The production release was published separately from GitHub. Changes here do not deploy automatically. Deploy a reviewed revision to a preview before promotion. Verify the planner, feed, game and legacy campaign paths. Keep the last known good deployment available for rollback. Backward-compatible database migrations precede front-end releases.
 

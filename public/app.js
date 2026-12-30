@@ -43,8 +43,8 @@ function show(html,title){
 }
 function box(html){return '<section class="sheet wrap">'+html+'</section>'}
 function picker(){return '<div role="group" class="switch" aria-label="City">'+Object.entries(cities).map(([id,name])=>button('city',name,'','data-city="'+id+'" aria-pressed="'+(city===id)+'"')).join('')+'</div>'}
-function home(){
- const cards=Object.entries(catalogue).filter(([id])=>id.startsWith(city)).map(([id,[title,hood,,,mins,cost,image]],i)=>'<a class="idea" href="#plan/'+id+'"><div class="thumb">'+photo(image)+'<span>0'+(i+1)+'</span></div><small>'+hood+' · '+mins+' min</small><h3>'+title+' <b>↗</b></h3><p>'+cost+(cost.includes('$')||cost.includes('RM')?' per person':'')+'</p></a>').join('');
+function home(introFirst=false){
+ const cards=Object.entries(catalogue).filter(([id])=>id.startsWith(city)).map(([id,[title,hood,,,mins,cost,image]],i)=>'<a class="idea" href="#'+(introFirst?'meet':'plan')+'/'+id+'"><div class="thumb">'+photo(image)+'<span>0'+(i+1)+'</span></div><small>'+hood+' · '+mins+' min</small><h3>'+title+' <b>↗</b></h3><p>'+cost+(cost.includes('$')||cost.includes('RM')?' per person':'')+'</p></a>').join('');
  show(`<div class="wrap">
  <section class="hero"><div class="intro"><small><i></i> Singapore &amp; Kuala Lumpur</small>
  <h1>Free this<br><em>weekend?</em></h1>
@@ -54,7 +54,7 @@ function home(){
  <section class="catalog" id="ideas"><div class="sectionbar"><div><small>Choose your city</small><h2>Ideas for two.</h2></div>${picker()}</div>
  <div class="cards">${cards}</div><a class="peoplelink" href="#people">See who’s interested in ${cities[city]} <b>↗</b></a></section>
  <section class="aside"><div><small>The date game</small><h2>Would you pick<br>the <em>same date?</em></h2></div><div><p>Three quick choices. Send your picks to someone and find out where you agree.</p><a class="primary" href="/play">Play together ↗</a></div></section></div>`,'Plan a date in '+cities[city]);
- if(location.hash==='#ideas')$('#ideas').scrollIntoView();
+ if(introFirst||location.hash==='#ideas')$('#ideas').scrollIntoView();
 }
 function summary(id,starts){
  const [title,area,where,description,minutes,cost,image,place]=catalogue[id];
@@ -80,15 +80,15 @@ async function people(n){
   const options=['Everyone','Women','Men','Non-binary'].map(t=>button('filter',t,'','data-filter="'+t+'" aria-pressed="'+(filter===t)+'"')).join('');
   const items=subset.map(p=>{
    const label=interests[p.interest];
-   return `<article class="record"><div class="initial">${clean(p.interest[0])}</div><small>${gender(p.gender)} · ${clean(p.band)}</small><h3>${label}</h3><p>Interested in ${catalogue[p.activity][0].toLowerCase()}</p><a class="plain" href="#plan/${p.activity}">Explore this idea ↗</a></article>`;
+   return `<article class="record"><div class="initial">${clean(p.interest[0])}</div><small>${gender(p.gender)} · ${clean(p.band)}</small><h3>${label}</h3><p>Interested in ${catalogue[p.activity][0].toLowerCase()}</p><a class="plain" href="#meet/${p.activity}">Explore this idea ↗</a></article>`;
   }).join('');
-  $('#people').innerHTML='<div class="switch filters" role="group" aria-label="Filter interest cards">'+options+'</div><div class="records">'+(items||'<article class="record"><h3>No shared cards here yet.</h3><p>Choose a plan in '+cities[city]+' and select “Meet someone new” to share your own. You can keep it private, too.</p><a class="primary" href="#ideas">Choose a plan</a></article>')+'</div><p class="fine">Self-described, unverified cards. You can request an activity. You can’t contact someone through their card. Reviewed introductions are still closed.</p>';
+  $('#people').innerHTML='<div class="switch filters" role="group" aria-label="Filter interest cards">'+options+'</div><div class="records">'+(items||'<article class="record"><h3>No shared cards here yet.</h3><p>Choose a plan in '+cities[city]+' and select “Meet someone new” to share your own. You can keep it private, too.</p><a class="primary" href="#meet">Choose my activity</a></article>')+'</div><p class="fine">Self-described, unverified cards. You can request an activity. You can’t contact someone through their card. Reviewed introductions are still closed.</p>';
   document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{filter=el.dataset.filter;paint()});
  }
  paint();
 }
 
-function setup(id){
+function setup(id,introFirst=false){
  city=id.slice(0,2);storage.save('city',city);
  const dates=days();
  show(box(back+`<div class="split">${summary(id)}<form id="new" data-id="${id}">
@@ -98,21 +98,34 @@ function setup(id){
  <fieldset><legend>Who’s joining you?</legend>
  <label class="choice"><input type="radio" name="mode" value="invite" checked><span><strong>Invite someone I know</strong><span>Share a private link. They reply, then you confirm.</span></span></label>
  <label class="choice"><input type="radio" name="mode" value="intro"><span><strong>Meet someone new</strong><span>Request a reviewed introduction for this plan. Matching hasn’t opened yet.</span></span></label></fieldset>
- <div id="profile" hidden><p>Tell us a little about yourself. The team uses your preferences privately and only proposes introductions that work both ways.</p>
+ <div id="profile" hidden><p>Choose who you’d like to meet. We keep this preference private and check it both ways.</p>
  <div class="fields">${choose('Age group','band',['18–24','25–34','35–44','45–54','55+'])}${choose('Conversation in','language',['English','Mandarin','Malay','Cantonese'])}</div>
  <div class="fields">${select('I am','gender',[['Private','Prefer not to say'],['Women','A woman'],['Men','A man'],['Non-binary','Non-binary']])}${choose('I’d like to meet','seeking',['Everyone','Women','Men','Non-binary'])}</div>
  ${choose('I could talk for hours about','interest',['Food','Travel','Art','Books','Music','Sport'])}
  <label class="agree"><input type="checkbox" name="consent"><span>I consent to using these details for a private introduction. I can withdraw in My plans.</span></label>
- <label class="agree"><input type="checkbox" name="visible"><span>Show my age group, gender choice, conversation topic and activity on the public “Who’s interested?” page. Optional. Hide it anytime in My plans.</span></label><p class="fine">A request is valid until its start time. There is no guarantee of a match. Return to this browser to check progress.</p></div>
+ <label class="agree"><input type="checkbox" name="visible"><span>Show my age group, gender choice, conversation topic and activity on the public “Who’s interested?” page. Optional. Hide it anytime in My plans.</span></label><div id="card-preview" hidden aria-live="polite"></div><p class="fine">A request is valid until its start time. There is no guarantee of a match. Return to this browser to check progress.</p></div>
  <p class="fine">Free · This browser is your pass. Use your own device and keep site data to access or cancel your plans.</p>
  ${age}<button class="primary wide">Create invitation ↗</button><div role="alert"></div></form></div>`),catalogue[id][0]);
  const form=$('#new');
  function updateTime(){const d=dates.find(d=>d.date===form.elements.date.value);$('#times').innerHTML=select('Time','time',d.available.map(t=>[t,sayTime(stamp(d.date,t))]))}
  updateTime();form.elements.date.onchange=updateTime;
- form.addEventListener('change',e=>{if(e.target.name!=='mode')return;
-  const intro=form.elements.mode.value==='intro';$('#profile').hidden=!intro;form.elements.consent.required=intro;
+ const f=form.elements;
+ for(const name of ['band','interest','language']){
+  f[name].insertBefore(new Option('Select…',''),f[name].firstChild);
+  f[name].value='';
+ }
+ function updateMode(){
+  const intro=f.mode.value==='intro';$('#profile').hidden=!intro;
+  for(const field of [f.consent,f.band,f.interest,f.language])field.required=intro;
+  if(!intro)f.visible.checked=false;
   form.querySelector('button').textContent=intro?'Request introduction →':'Create invitation ↗';
- });
+  const preview=$('#card-preview');
+  preview.hidden=!intro||!f.visible.checked;
+  if(!preview.hidden)preview.innerHTML='<small>Public card preview · '+cities[city]+'</small><h3>'+(interests[f.interest.value]||'Choose a topic')+'</h3><p>'+gender(f.gender.value)+' · '+(f.band.value||'Choose an age group')+' · '+catalogue[id][0]+'</p><p class="fine">Your time, language and who you’d like to meet are hidden.</p>';
+ }
+ if(introFirst)f.mode.value='intro';
+ form.addEventListener('change',updateMode);
+ updateMode();
 }
 function inviteLink(p){
  const ticket=storage.read('ticket:'+p.id);
@@ -198,7 +211,8 @@ async function route(){
   if(Object.hasOwn(pages,path)){
    const [label,title,html]=pages[path];return show(box(back+'<article class="prose"><small>'+label+'</small><h2>'+title+'</h2>'+html+'</article>'),label);
   }
-  if(path==='plan'&&Object.hasOwn(catalogue,arg))return setup(arg);
+  if(path==='meet'&&!arg)return home(true);
+  if((path==='plan'||path==='meet')&&Object.hasOwn(catalogue,arg))return setup(arg,path==='meet');
   show(box('<p role="status">Checking your plans…</p>'),'Winkend');
   if(path==='people')return await people(n);
   if(path==='plans')return await plans(n);
@@ -243,7 +257,7 @@ app.addEventListener('click',e=>{
  const {do:op,id,city:next}=el.dataset;
  const p=current.find(item=>item.id===id);
  if(op==='filter')return;
- if(op==='city'){city=next;storage.save('city',city);if(location.hash==='#people'){route();return}const y=window.scrollY;home();window.scrollTo(0,y);app.querySelector('[data-city="'+city+'"]').focus({preventScroll:true});return}
+ if(op==='city'){city=next;storage.save('city',city);if(location.hash==='#people'){route();return}const y=window.scrollY;home(location.hash==='#meet');window.scrollTo(0,y);app.querySelector('[data-city="'+city+'"]').focus({preventScroll:true});return}
  if(op==='refresh')return route();
  if(op==='report'||op==='flag')return reportForm(op,id?{id}:{ticket:location.hash.split('/')[1]});
  task(el,async()=>{

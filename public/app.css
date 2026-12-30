@@ -56,3 +56,4 @@ footer{margin-top:70px;background:var(--ink);color:var(--milk);padding:44px 0}fo
 .initial{display:grid;place-items:center;float:right;width:58px;height:58px;border-radius:50%;background:var(--rose);color:var(--wine);font:italic 34px Georgia,serif}
 .record:nth-child(even) .initial{background:#ffdf9e;color:var(--ink)}
 @media(max-width:600px){.filters{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:23px}.filters button{padding:0 8px}}
+#card-preview{border-radius:16px;background:#f8e1d7;border:1px solid #e1bfae;padding:18px}#card-preview h3{margin-top:10px}#card-preview p{margin:8px 0 0}
